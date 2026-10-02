@@ -51,11 +51,19 @@ export default function ScrollAnimation() {
       context.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
     };
 
+    let cachedMaxScrollTop = 0;
     const updateCanvasSize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      cachedMaxScrollTop = document.documentElement.scrollHeight - window.innerHeight;
     };
     updateCanvasSize();
+
+    // Use ResizeObserver to keep cachedMaxScrollTop updated without layout thrashing on scroll
+    const resizeObserver = new ResizeObserver(() => {
+      cachedMaxScrollTop = document.documentElement.scrollHeight - window.innerHeight;
+    });
+    resizeObserver.observe(document.documentElement);
 
     const images: HTMLImageElement[] = new Array(FRAME_COUNT);
 
@@ -107,25 +115,29 @@ export default function ScrollAnimation() {
       }
     }, 50);
 
+    let lookaheadTimeout: ReturnType<typeof setTimeout>;
+
     const handleScroll = () => {
       const scrollTop = window.scrollY;
-      const maxScrollTop = document.documentElement.scrollHeight - window.innerHeight;
 
-      if (maxScrollTop <= 0) return;
+      if (cachedMaxScrollTop <= 0) return;
 
-      const scrollFraction = Math.max(0, Math.min(1, scrollTop / maxScrollTop));
+      const scrollFraction = Math.max(0, Math.min(1, scrollTop / cachedMaxScrollTop));
       const frameIndex = Math.max(1, Math.min(FRAME_COUNT, Math.floor(scrollFraction * FRAME_COUNT) + 1));
       
       currentImageIndex = frameIndex;
+      loadFrame(frameIndex);
 
-      // Smart dynamic lookahead: Only request frames immediately around the scroll position
-      // 10 frames ahead, 5 frames behind
-      for (let i = frameIndex; i <= Math.min(frameIndex + 10, FRAME_COUNT); i++) {
-        loadFrame(i);
-      }
-      for (let i = frameIndex - 1; i >= Math.max(1, frameIndex - 5); i--) {
-        loadFrame(i);
-      }
+      // Smart dynamic lookahead: Defer to avoid overwhelming network during fast scroll
+      if (lookaheadTimeout) clearTimeout(lookaheadTimeout);
+      lookaheadTimeout = setTimeout(() => {
+        for (let i = frameIndex + 1; i <= Math.min(frameIndex + 10, FRAME_COUNT); i++) {
+          loadFrame(i);
+        }
+        for (let i = frameIndex - 1; i >= Math.max(1, frameIndex - 5); i--) {
+          loadFrame(i);
+        }
+      }, 50);
 
       // Nearest loaded frame fallback: if target frame isn't loaded, find the closest one
       let renderFrameIndex = frameIndex;
@@ -146,7 +158,7 @@ export default function ScrollAnimation() {
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", () => {
       updateCanvasSize();
       handleScroll();
@@ -154,8 +166,10 @@ export default function ScrollAnimation() {
 
     return () => {
       isCancelled = true;
+      if (lookaheadTimeout) clearTimeout(lookaheadTimeout);
       clearInterval(prefetchInterval);
       window.removeEventListener("scroll", handleScroll);
+      resizeObserver.disconnect();
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, [isMobile]);
