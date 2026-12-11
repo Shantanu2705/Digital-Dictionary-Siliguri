@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { DynamicTextColor } from "@/components/DynamicTextColor";
 
 import Image from "next/image";
+import { CLIENT_LOGOS } from "@/data/clients";
 
 const CATEGORIES = [
   "All", 
@@ -20,54 +21,12 @@ const CATEGORIES = [
   "Automotive"
 ];
 
-const PROJECTS = [
-  { id: 1, title: "Shivaay International", category: "Hospitality", size: "small", image: "WhatsApp Image 2026-08-22 at 21.01.07.jpeg" },
-  { id: 2, title: "BAGDOGRA CAB SERVICE", category: "Travel", size: "small", image: "WhatsApp Image 2026-08-22 at 21.02.01.jpeg" },
-  { id: 3, title: "Sneha Tour & Travels", category: "Travel", size: "small", image: "WhatsApp Image 2026-08-22 at 21.02.23.jpeg" },
-  { id: 4, title: "ROYal SIKKIM", category: "Travel", size: "large", image: "WhatsApp Image 2026-08-22 at 21.03.03.jpeg" },
-  { id: 5, title: "Premium Beauty Spa", category: "Brand Identity", size: "small", image: "WhatsApp Image 2026-08-22 at 21.04.17.jpeg" },
-  { id: 6, title: "CT India Cosmetica", category: "Retail", size: "small", image: "WhatsApp Image 2026-08-22 at 21.05.25.jpeg" },
-  { id: 7, title: "SIKKIM CABS", category: "Travel", size: "small", image: "WhatsApp Image 2026-08-22 at 21.06.46.jpeg" },
-  { id: 8, title: "Ozzy Tours & Travels", category: "Travel", size: "large", image: "WhatsApp Image 2026-08-22 at 21.08.42.jpeg" },
-  { id: 9, title: "SURE CURE", category: "Healthcare", size: "small", image: "WhatsApp Image 2026-08-22 at 21.11.06.jpeg" },
-  { id: 10, title: "Polymummy Healthcare", category: "Healthcare", size: "small", image: "WhatsApp Image 2026-08-22 at 21.32.55.jpeg" },
-  { id: 11, title: "KSO STAR", category: "Brand Identity", size: "small", image: "WhatsApp Image 2026-08-22 at 21.33.37.jpeg" },
-  { id: 12, title: "IBL 3X3 LEAGUE", category: "Sports", size: "large", image: "WhatsApp Image 2026-08-22 at 21.36.32.jpeg" },
-  { id: 13, title: "ashma", category: "Brand Identity", size: "small", image: "WhatsApp Image 2026-08-22 at 21.37.24.jpeg" },
-  { id: 14, title: "BAGDOGRA BIKE RENTAL", category: "Automotive", size: "small", image: "WhatsApp Image 2026-08-22 at 21.40.33.jpeg" },
-  { id: 15, title: "SADDIYATRA", category: "Travel", size: "small", image: "WhatsApp Image 2026-08-22 at 21.51.35.jpeg" },
-  { id: 16, title: "BETHEL RESIDENCY", category: "Hospitality", size: "large", image: "WhatsApp Image 2026-08-22 at 21.53.39.jpeg" },
-  { id: 17, title: "Himalayan Vintage Holidays", category: "Travel", size: "large", image: "project4.jpeg" },
-  { id: 18, title: "Mahakal Bus Services", category: "Travel", size: "small", image: "project3.jpeg" },
-  { id: 19, title: "Whistling Wind Resort", category: "Hospitality", size: "small", image: "project6.jpeg" },
-  { id: 20, title: "Quick Trip Now", category: "Travel", size: "large", image: "QuickTripNow.png" },
-  { id: 21, title: "Etripzo", category: "Travel", size: "small", image: "project8.jpeg" },
-  { id: 22, title: "Take a Trip Make Memories", category: "Travel", size: "small", image: "project7.jpeg" },
-  { id: 23, title: "Siliguri Institute of Nursing", category: "Brand Identity", size: "large", image: "Siliguri.jpeg" },
-  { id: 24, title: "Gajagamini Forest Resort", category: "Travel", size: "small", image: "project5.jpeg" },
-  { id: 25, title: "HOTEL TSA", category: "Hospitality", size: "small", image: "Screenshot 2026-08-25 120051.png" },
-  { id: 26, title: "99 BIKE RIDERS", category: "Automotive", size: "small", image: "Screenshot 2026-08-25 120143.png" },
-  { id: 27, title: "NORTH EAST HIMALAYAN TRAVELS", category: "Travel", size: "small", image: "Screenshot 2026-08-25 120216.png" },
-  { id: 28, title: "Wonder Marble", category: "Retail", size: "small", image: "Screenshot 2026-08-25 120308.png" },
-  { id: 29, title: "CAFE AFFAIR", category: "Hospitality", size: "small", image: "Screenshot 2026-08-25 120339.png" },
-  { id: 30, title: "ARAV SIKKIM TRAVELS", category: "Travel", size: "small", image: "Screenshot 2026-08-25 120413.png" },
-  { id: 31, title: "MOONLIGHT INSTITUTE OF MANAGEMENT", category: "Brand Identity", size: "small", image: "Screenshot 2026-08-25 120452.png" },
-  { id: 32, title: "Siliguri CAR Booking", category: "Travel", size: "small", image: "Screenshot 2026-08-25 120519.png" },
-  { id: 33, title: "CRESTOVA HOLIDAYS", category: "Travel", size: "small", image: "WhatsApp Image 2026-08-22 at 22.07.42.jpeg" },
-  { id: 34, title: "TNW", category: "Brand Identity", size: "small", image: "WhatsApp Image 2026-08-22 at 22.12.51.jpeg" },
-  { id: 35, title: "SWASTIK TRIPLINE", category: "Travel", size: "small", image: "WhatsApp Image 2026-08-24 at 23.22.34.jpeg" },
-  { id: 36, title: "Yes Doctor", category: "Healthcare", size: "small", image: "Yes Doctor.png" },
-  { id: 37, title: "Brand Identity", category: "Brand Identity", size: "small", image: "project1.jpeg" },
-  { id: 38, title: "DS Customer Solutions", category: "Brand Identity", size: "large", image: "DS Customer Solutions.jpeg" },
-  { id: 39, title: "Mine Labour Protection Campaign", category: "Brand Identity", size: "large", image: "Mine Labour Protection Campaign.jpeg" },
-];
-
 export default function PortfolioPage() {
   const [activeCategory, setActiveCategory] = useState("All");
 
   const filteredProjects = activeCategory === "All" 
-    ? PROJECTS 
-    : PROJECTS.filter(p => p.category === activeCategory);
+    ? CLIENT_LOGOS 
+    : CLIENT_LOGOS.filter(p => p.category === activeCategory);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-between bg-transparent">
